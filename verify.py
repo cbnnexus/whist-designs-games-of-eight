@@ -1,5 +1,5 @@
 """Generalized whist designs with games of eight and one player resting:
-builds and checks 23 schedules on v = 8n + 1 players.
+builds and checks 24 schedules on v = 8n + 1 players.
 
 Every schedule has v rounds.  In each round one player rests and the other
 8n players are split into n games of eight.  A game is two teams of four,
@@ -11,10 +11,10 @@ pairs [a, b], [c, d], [e, f], [g, h].
   (2,8) GWhD(v): every two players are in the same pair exactly once and in
                  the same game in different pairs exactly 6 times.
 
-Each schedule built here is both at once, except those on 33, 321 and 545
-players, which are (4,8) GWhD(v) only.
+Each schedule built here is both at once, except those on 33, 161, 321 and
+545 players, which are (4,8) GWhD(v) only.
 
-  python -I -S verify.py                 build and check all 23 schedules
+  python -I -S verify.py                 build and check all 24 schedules
   python -I -S verify.py 177 553         only these orders
   python -I -S verify.py --export DIR    also write DIR/<v>.json
 
@@ -455,8 +455,15 @@ def design_lemma67(r):
 
 
 # ----------------------------------------------------------------------------
-# Schedules from groups that are not abelian: v = 33, 321, 385, 545
+# Schedules from groups that are not abelian: v = 33, 161, 321, 385, 545
 # ----------------------------------------------------------------------------
+
+# Five games on the group of order 160.  The first is mapped to itself by phi^2; with its image
+# under phi and the images of the other four under phi, phi^2, phi^3 they miss only the 16
+# elements (i, j, 0) with j even.
+S160 = [[[131, 134, 26, 39], [22, 103, 77, 68]],
+        [[35, 33, 119, 27], [12, 21, 96, 108]], [[85, 82, 156, 58], [71, 43, 29, 57]],
+        [[75, 41, 86, 137], [142, 54, 3, 139]], [[155, 143, 157, 116], [24, 61, 92, 59]]]
 
 # Four games on Q_32 and one fixed player (-1); together they miss only the identity.
 S33 = [[[-1, 16, 19, 1], [2, 8, 22, 30]], [[31, 7, 26, 14], [10, 17, 11, 12]],
@@ -485,6 +492,31 @@ def design_33():
         _big[33] = [first] + [[[[0 if u < 0 else q32(u, g) + 1 for u in team] for team in game] for game in S33]
                               for g in range(32)]
     return _big[33]
+
+
+def z8z4z5(a, b):
+    """Product (i1, j1, y1)(i2, j2, y2) = (i1 + 3^j1 i2, j1 + j2, y1 + y2), i modulo 8, j modulo 4,
+    y modulo 5; (i, j, y) is 5(4i + j) + y."""
+    i1, j1, y1, i2, j2, y2 = a // 20, a // 5 % 4, a % 5, b // 20, b // 5 % 4, b % 5
+    return (4 * ((i1 + 3 ** j1 * i2) % 8) + (j1 + j2) % 4) * 5 + (y1 + y2) % 5
+
+
+def phi160(u):
+    """The automorphism (i, j, y) -> (3i + s_j, 2i + j, 2y) with s = (0, 1, 4, 5); its order is 4."""
+    i, j, y = u // 20, u // 5 % 4, u % 5
+    return (4 * ((3 * i + (0, 1, 4, 5)[j]) % 8) + (2 * i + j) % 4) * 5 + 2 * y % 5
+
+
+def design_161():
+    """Frame of type 16^10 on the group of order 160, holes filled with the schedule on 17 players."""
+    starter = []
+    for k, game in enumerate(S160):
+        for _ in range(2 if k == 0 else 4):
+            starter.append(game)
+            game = [[phi160(u) for u in team] for team in game]
+    rest = {g: [[[z8z4z5(u, g) for u in team] for team in game] for game in starter] for g in range(160)}
+    holes = [[(4 * i + j) * 5 + y for i in range(8) for j in (p, p + 2)] for p in range(2) for y in range(5)]
+    return fill(161, rest, holes, field_design)
 
 
 def z9z4(a, b):
@@ -572,10 +604,11 @@ def design_545():
     return fill(545, rest, [list(range(32 * i, 32 * i + 32)) for i in range(17)], lambda size: design_33())
 
 
-FOURS_ONLY = (33, 321, 545)   # schedules for teams of four only; all others are also schedules for pairs
+FOURS_ONLY = (33, 161, 321, 545)   # schedules for teams of four only; all others are also schedules for pairs
 
 CASES = [
     (33, "Q_32 + 1", design_33),
+    (161, "16^10", design_161),
     (177, "16^11", lambda: design_16q(11)), (185, "8^23", lambda: design_8q(23)),
     (249, "8^31", lambda: design_8q(31)), (265, "24^11", lambda: design_24q(11)),
     (297, "8^37", lambda: design_8q(37)), (305, "16^19", lambda: design_16q(19)),

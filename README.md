@@ -1,10 +1,12 @@
-# Whist designs with games of eight and one resting player: thirty-five open cases
+# Whist designs with games of eight and one resting player: thirty-six open cases
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
 A (t,8) generalized whist design on v = 8n + 1 players, written (t,8) GWhD(v), is a schedule of v rounds. In each round one player rests and the other 8n play in n games of eight, each game split into teams of t. Every player rests once. Every two players are on the same team exactly t - 1 times and in the same game on different teams exactly 8 - t times. For teams of four that is 3 and 4, and for pairs it is 1 and 6.
 
-[R. J. R. Abel, N. J. Finizio, M. Greig and L. B. Morales, Designs, Codes and Cryptography 51 (2009), 79-97](https://doi.org/10.1007/s10623-008-9245-z), Theorem 6.8 with Tables 3 to 5, leave the existence of a (2,8) GWhD(8n+1) open for twelve values of n and of a (4,8) GWhD(8n+1) open for twenty-four. This repository gives schedules for all twelve and for twenty-three of the twenty-four. Twenty of the twenty-three schedules are both designs at once: every game is two teams of four, each team of four is two pairs, and the counts hold for the fours and for the pairs. The schedules on 33, 321 and 545 players are for teams of four only; for pairs those three orders were not open.
+[R. J. R. Abel, N. J. Finizio, M. Greig and L. B. Morales, Designs, Codes and Cryptography 51 (2009), 79-97](https://doi.org/10.1007/s10623-008-9245-z), Theorem 6.8 with Tables 3 to 5, leave the existence of a (2,8) GWhD(8n+1) open for twelve values of n and of a (4,8) GWhD(8n+1) open for twenty-four. This repository gives schedules for all twelve and for all twenty-four. Twenty of the twenty-four schedules are both designs at once: every game is two teams of four, each team of four is two pairs, and the counts hold for the fours and for the pairs. The schedules on 33, 161, 321 and 545 players are for teams of four only; for pairs those four orders were not open.
+
+So every case that the 2009 paper leaves open for v = 8n + 1 has a schedule here. If its two lists are complete, as the paper states, a (2,8) GWhD(v) and a (4,8) GWhD(v) exist for every v ≡ 1 (mod 8) with v ≥ 9. That conclusion rests on the theorems of the 2009 paper and of the earlier papers it cites, which this repository does not check again.
 
 The orders v = 385 and v = 553 are also the two orders that [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), 25-45](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf) records as unresolved for near-resolvable 2-(v,8,7) designs; forgetting the teams, the schedules on 385 and on 553 players are such designs.
 
@@ -12,11 +14,12 @@ The lists are the ones printed in 2009. We know of no later work that settles an
 
 ## Reproduction
 
-Run `python -I -S verify.py` with Python 3.9 or later. It uses only the standard library and takes about a minute. It builds every schedule from the data below and checks, for each one, that every round is a partition of all players but one into games of the right shape, that every player rests exactly once, and that all v(v-1)/2 pairs of players have the exact counts, once with teams of four and, except for v = 33, 321 and 545, once with pairs. `python -I -S verify.py --export DIR` also writes each schedule to `DIR/<v>.json` as rounds, games, two teams of four players; the pairs of a team `[a, b, c, d]` are `[a, b]` and `[c, d]`.
+Run `python -I -S verify.py` with Python 3.9 or later. It uses only the standard library and takes about a minute. It builds every schedule from the data below and checks, for each one, that every round is a partition of all players but one into games of the right shape, that every player rests exactly once, and that all v(v-1)/2 pairs of players have the exact counts, once with teams of four and, except for v = 33, 161, 321 and 545, once with pairs. `python -I -S verify.py --export DIR` also writes each schedule to `DIR/<v>.json` as rounds, games, two teams of four players; the pairs of a team `[a, b, c, d]` are `[a, b]` and `[c, d]`.
 
 | n | v | pairs: open in 2009 | fours: open in 2009 | games | construction |
 |---:|---:|:---:|:---:|---:|---|
 |4|33| |yes, fours only|132|Q_32 and a fixed player|
+|20|161| |yes, fours only|3,220|Type 16^10 on a group of order 160|
 |22|177|yes|yes|3,894|Theorem 2, q = 11|
 |23|185| |yes|4,255|Theorem 1, q = 23|
 |31|249|yes|yes|7,719|Theorem 1, q = 31|
@@ -40,7 +43,7 @@ Run `python -I -S verify.py` with Python 3.9 or later. It uses only the standard
 |220|1761| |yes|387,420|Nine groups of 184 and one of 104|
 |224|1793| |yes|401,632|Nine groups of 184 and one of 136|
 
-In every schedule all games are different as sets of eight players. "Fours only" marks a schedule that is a (4,8) GWhD(v) and not a (2,8) GWhD(v). The one case of the 2009 lists not covered here is n = 20 (v = 161) for fours.
+In every schedule all games are different as sets of eight players. "Fours only" marks a schedule that is a (4,8) GWhD(v) and not a (2,8) GWhD(v). Every case of the two 2009 lists is in the table.
 
 ## Frames
 
@@ -127,9 +130,9 @@ Take the points (g, x) with g = 0, ..., 9 and x modulo 11, and two more points P
 
 This is the usual construction from a transversal design with one short group (compare Lemma 6.7 of the 2009 paper). It needs a design on 185 players; that order was open and is supplied by Theorem 1 with q = 23. Take points (g, x) with g = 0, ..., 8 and x modulo 23 and further points P0, ..., P(r-1), with r = 6, 11, 13, 17. The blocks are {(g, ag + b) : g} for a, b modulo 23, with Pa added when a < r. Replace each point by eight. On every block of 9 or 10 points put blocks of nine that meet each of its 9 or 10 groups of eight at most once and cover every two points in different groups once: the projective plane of order 8 less a point, or the affine plane of order 9 less a point. Every block of nine plays the schedule on nine players. Each group of 184 with infinity plays the schedule on 185 players, and the last group of 8r with infinity plays a schedule on 49, 89, 105 or 137 players (a field schedule, or Theorem 1 with q = 13 for 105). In the round where a player rests, every block and group containing that player plays its round in which that player rests.
 
-## Groups that are not abelian: v = 33, 385, 321, 545
+## Groups that are not abelian: v = 33, 385, 161, 321, 545
 
-In the schedules above a round is a translate of one partial round by an abelian group. For the orders below that cannot work as simply. If a group element d of order two lies outside the hole, a team containing u and du gives the quotient d in both orders, so the number of teams whose players differ by d, counted in order, is even, while 3 is needed. Hence every element of order two must lie in a hole, or be dealt with by an extra round. The three groups used here have very few elements of order two. Products are written in the given order, a round is a set of games multiplied on the right by a group element g, and the games are listed in `verify.py` (`S33`, `S384`, `S36`). They were found by a computer search, and each schedule is established by the exhaustive count in `verify.py`.
+In the schedules above a round is a translate of one partial round by an abelian group. For the orders below that cannot work as simply. If a group element d of order two lies outside the hole, a team containing u and du gives the quotient d in both orders, so the number of teams whose players differ by d, counted in order, is even, while 3 is needed. Hence every element of order two must lie in a hole, or be dealt with by an extra round. The four groups used here have very few elements of order two. Products are written in the given order, a round is a set of games multiplied on the right by a group element g, and the games are listed in `verify.py` (`S33`, `S384`, `S160`, `S36`). They were found by a computer search, and each schedule is established by the exhaustive count in `verify.py`.
 
 **v = 33, teams of four.** Let Q be the generalized quaternion group of order 32, generated by x and y with x^16 = 1, y^2 = x^8 and y x = x^-1 y; the element x^k y^e has the label 16e + k, and x^8 is the only element of order two. Add one player, infinity. The four games of `S33` contain infinity and every element of Q except the identity. In the round of g the four games are multiplied by g on the right, with infinity fixed, and g rests. In the last round infinity rests: with V = {1, x^4, x^8, x^12} and W the union of V and Vy, a quaternion group of order 8, the games are the cosets W x^r for r = 0, 1, 2, 3, with teams V x^r and V y x^r. Two players u, w of Q are partners in that round exactly when u w^-1 is in V and opponents exactly when it is in W but not in V; the 32 other rounds supply everything else.
 
@@ -139,6 +142,12 @@ In the schedules above a round is a translate of one partial round by an abelian
 
 It has order 384 and is not abelian. The square of (x, y, 0, 0) is (0, x^5, 0, 0), and x^5 is a nonzero element of GF(4) when x is not 0, so its seven elements of order two all lie in the subgroup H of the 24 elements with x = 0. The holes are the sixteen cosets Hg, the sets of constant x. The map α(x, y, c, d) = (tx, t^5 y, c, d) is an automorphism of order 15. The three games of `S384` and their images under α, α^2, ..., α^14 are 45 games that contain every element outside H exactly once. Multiplying them by g on the right gives a partial round missing the hole Hg, and these 384 partial rounds are a frame of type 24^16 in which fours and pairs have the counts 3 and 1. The holes are filled with the schedule on 25 players.
 
+**v = 161, teams of four.** The group consists of (i, j, y) with i modulo 8, j modulo 4 and y modulo 5, labelled 5(4i + j) + y, with the product
+
+(i1, j1, y1)(i2, j2, y2) = (i1 + 3^j1 i2, j1 + j2, y1 + y2).
+
+It has order 160 and is not abelian. Its three elements of order two, (4, 0, 0), (0, 2, 0) and (4, 2, 0), lie in the subgroup H of the 16 elements with j even and y = 0, which is normal. The holes are the ten cosets Hg, the sets with a fixed parity of j and a fixed y. The map φ(i, j, y) = (3i + s_j, 2i + j, 2y) with (s_0, s_1, s_2, s_3) = (0, 1, 4, 5) is an automorphism of order 4 that maps H to itself and moves every element outside H. The first game of `S160` is mapped to itself by φ^2, teams included. This game and its image under φ, together with the other four games of `S160` and their images under φ, φ^2 and φ^3, are 18 games that contain every element outside H exactly once. Multiplying them by g on the right gives a partial round missing the hole Hg, and these 160 partial rounds are a frame of type 16^10 for teams of four: two points in different cosets are in one team 3 times and in opposite teams 4 times, and two points of one coset never meet. The holes are filled with the schedule on 17 players.
+
 **A frame of type 4^9 for teams of four.** Take the pairs (x, y) with x modulo 9 and y modulo 4, labelled 4x + y, with the product (x1, y1)(x2, y2) = (x1 + (-1)^y1 x2, y1 + y2). This group of order 36 has one element of order two, (0, 2), which lies in the subgroup H = {(0, y)}. The four games of `S36` contain every element outside H once, and multiplying them by g on the right gives a partial round missing the coset Hg = {(x, y), (-x, y+1), (x, y+2), (-x, y+3)}. The 36 partial rounds are a frame of type 4^9: two points in different cosets are in one team 3 times and in opposite teams 4 times, and two points of one coset never meet.
 
 **v = 321, teams of four.** The affine plane of order 9 with the origin removed has ten groups of 8 points, the lines through the origin, and 80 blocks of nine, the other lines. Replace each point by four. On every block put the frame of type 4^9 with its nine holes on the nine points of the block. Collecting, for each new point, its partial rounds from the nine blocks through it gives a frame of type 32^10. Each group of 32 with infinity plays the schedule on 33 players.
@@ -147,6 +156,6 @@ It has order 384 and is not abelian. The square of (x, y, 0, 0) is (0, x^5, 0, 0
 
 ## Scope
 
-These are finite existence certificates, together with two constructions (Theorems 1 and 2) proved above for every odd prime power q ≥ 9. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the one case of the 2009 lists that is not covered, n = 20 (v = 161) for teams of four. Nothing is claimed for q outside 11, 23, 31 in the construction of type 24^q, and the schedules from groups that are not abelian are single examples, not families.
+These are finite existence certificates, together with two constructions (Theorems 1 and 2) proved above for every odd prime power q ≥ 9. The verification is an exhaustive Python count, with no formal proof in a proof assistant. Nothing is claimed for q outside 11, 23, 31 in the construction of type 24^q, and the schedules from groups that are not abelian are single examples, not families.
 
 **Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini and Claude. The constructions were found by Gemini sessions; Claude sessions rebuilt every schedule with their own programs and checked each with a checker written from the definition, and the schedules written by `verify.py` also pass a second, separately written checker. This repository is a public collection of certificates without external peer review.
