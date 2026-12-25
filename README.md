@@ -66,7 +66,7 @@ After translation by all of F, two points in different holes with the same label
 | A2 | 1, 1, 0 | 2, 2, 1 | 2, 0, 0 |
 | B | 1, 0, 0 | 2, 1, 1 | 2, 1, 0 |
 
-**Conditions on the labels.** Call a class a partition of the h labels into blocks of eight and of four. Lifting every block of a class gives a partial round missing the hole 0, since each label then occurs with every nonzero field element once, and its translates miss the other holes. So h classes give a frame of type h^q, for every odd prime power q ≥ 9, as soon as
+**Conditions on the labels.** Call a class a partition of the h labels into blocks of eight and of four. Lifting every block of a class gives a partial round missing the hole 0, since each label then occurs with every nonzero field element once, and its translates miss the other holes. No game has two points in one hole, because the coefficients in a game are all different. So h classes give a frame of type h^q, for every odd prime power q ≥ 9, as soon as
 
 1. every label is in 7 blocks of four, of which 3 have arrangement A1 or A2 and 1 has A1;
 2. for every two labels, (blocks of eight containing both) + 2 (blocks of four containing both) = 7;
@@ -87,7 +87,7 @@ The labels are the bit vectors 0, ..., 7 of length three, with u·a the parity o
 | arrangement | A1 | A2 | A2 | B | B | B | B |
 | w | 2 | 4 | 1 | 7 | 2 | 6 | 5 |
 
-Each w has u·w = 0, so the pairs stay inside the blocks. Condition 1 is plain. Two labels with difference δ are together in the eight and in the fours of the three u with u·δ = 0, which is condition 2. For condition 3, the three terms are, for δ = 1, ..., 7: 0+2+1, 0+2+1, 1+0+2, 0+2+1, 1+0+2, 1+0+2, 0+0+3. For condition 4, the eight and the A2 and B classes use the differences 3, 4, 1, 7, 2, 6, 5, each nonzero δ once.
+Each w has u·w = 0, and 7·3 = 0, so the pairs stay inside the blocks and teams. Condition 1 is plain. Two labels with difference δ are together in the eight and in the fours of the three u with u·δ = 0, which is condition 2. For condition 3, the three terms are, for δ = 1, ..., 7: 0+2+1, 0+2+1, 1+0+2, 0+2+1, 1+0+2, 1+0+2, 0+0+3. For condition 4, the eight and the A2 and B classes use the differences 3, 4, 1, 7, 2, 6, 5, each nonzero δ once.
 
 ## Theorem 2: type 16^q, hence v = 16q + 1, for every odd prime power q ≥ 9
 
@@ -107,7 +107,7 @@ Nine classes consist of blocks of eight, the two cosets of {a : u·a = 0}. The t
 | U less 0 | 3, 8, 11 | 6, 9, 15 | 3, 8, 11 | 2, 13, 15 | 7, 9, 14 | 3, 12, 15 | 2, 12, 14 | 7, 10, 13 | 6, 10, 12 |
 | w | 11 | 9 | 3 | 2 | 14 | 15 | 12 | 13 | 10 |
 
-The first five subgroups of order four partition the nonzero labels, and the last two meet only in 0. The nine values of u are those for which {a : u·a = 0} contains neither of the last two subgroups. A nonzero δ in one of the last two subgroups is in two of the seven and in three of the nine sets {a : u·a = 0}; any other δ is in one and in five. Both give 7, which is condition 2. The fifteen differences w of the nine classes of eights and of the six classes with arrangement A2 or B are all different, which is condition 4. Conditions 1 and 3 are checked by `label_conditions`.
+The first five subgroups of order four partition the nonzero labels, and the last two meet only in 0. The nine values of u are those for which {a : u·a = 0} contains neither of the last two subgroups. A nonzero δ in one of the last two subgroups is in two of the seven subgroups and in three of the nine sets {a : u·a = 0}; any other δ is in one subgroup and in five of the sets. Both give 7, which is condition 2. The fifteen differences w of the nine classes of eights and of the six classes with arrangement A2 or B are all different, which is condition 4. Conditions 1 and 3 are checked by `label_conditions`.
 
 ## Type 24^q for q = 11, 23, 31
 
