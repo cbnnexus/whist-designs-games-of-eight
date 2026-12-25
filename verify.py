@@ -1,5 +1,5 @@
 """Generalized whist designs with games of eight and one player resting:
-builds and checks 19 schedules on v = 8n + 1 players.
+builds and checks 23 schedules on v = 8n + 1 players.
 
 Every schedule has v rounds.  In each round one player rests and the other
 8n players are split into n games of eight.  A game is two teams of four,
@@ -11,9 +11,10 @@ pairs [a, b], [c, d], [e, f], [g, h].
   (2,8) GWhD(v): every two players are in the same pair exactly once and in
                  the same game in different pairs exactly 6 times.
 
-Each schedule built here is both at once.
+Each schedule built here is both at once, except those on 33, 321 and 545
+players, which are (4,8) GWhD(v) only.
 
-  python -I -S verify.py                 build and check all 19 schedules
+  python -I -S verify.py                 build and check all 23 schedules
   python -I -S verify.py 177 553         only these orders
   python -I -S verify.py --export DIR    also write DIR/<v>.json
 
@@ -453,13 +454,137 @@ def design_lemma67(r):
     return fill(v, rest, groups, designs)
 
 
+# ----------------------------------------------------------------------------
+# Schedules from groups that are not abelian: v = 33, 321, 385, 545
+# ----------------------------------------------------------------------------
+
+# Four games on Q_32 and one fixed player (-1); together they miss only the identity.
+S33 = [[[-1, 16, 19, 1], [2, 8, 22, 30]], [[31, 7, 26, 14], [10, 17, 11, 12]],
+       [[13, 3, 9, 18], [24, 4, 27, 15]], [[6, 5, 20, 29], [23, 25, 28, 21]]]
+# Four games on Z_9 : Z_4; together they miss only the subgroup {0, 1, 2, 3}.
+S36 = [[[31, 14, 15, 20], [9, 18, 6, 5]], [[17, 4, 29, 12], [28, 32, 16, 26]],
+       [[23, 34, 33, 25], [19, 10, 24, 30]], [[8, 11, 7, 21], [27, 22, 13, 35]]]
+# Three games on the group of order 384; with their images under alpha they miss only {0, ..., 23}.
+S384 = [[[354, 174, 360, 133], [90, 253, 100, 274]], [[33, 188, 370, 153], [320, 347, 203, 235]],
+        [[130, 194, 351, 311], [243, 25, 317, 182]]]
+
+
+def q32(a, b):
+    """Product in Q_32 = <x, y : x^16 = 1, y^2 = x^8, y x = x^-1 y>; x^k y^e is 16e + k."""
+    e1, k1, e2, k2 = a // 16, a % 16, b // 16, b % 16
+    k = k1 - k2 if e1 else k1 + k2
+    return (k + 8) % 16 if e1 and e2 else 16 * (e1 + e2) + k % 16
+
+
+def design_33():
+    """Schedule on Q_32 and one fixed player.  Player 0 is the fixed one and player g + 1 is
+    the group element g; round i rests player i."""
+    if 33 not in _big:
+        V = [0, 4, 8, 12]
+        first = [[[q32(u, r) + 1 for u in V], [q32(q32(u, 16), r) + 1 for u in V]] for r in range(4)]
+        _big[33] = [first] + [[[[0 if u < 0 else q32(u, g) + 1 for u in team] for team in game] for game in S33]
+                              for g in range(32)]
+    return _big[33]
+
+
+def z9z4(a, b):
+    """Product (x1, y1)(x2, y2) = (x1 + (-1)^y1 x2, y1 + y2), x modulo 9, y modulo 4; (x, y) is 4x + y."""
+    x1, y1, x2, y2 = a // 4, a % 4, b // 4, b % 4
+    return ((x1 - x2 if y1 % 2 else x1 + x2) % 9) * 4 + (y1 + y2) % 4
+
+
+def design_321():
+    """Ten groups of 8 (the affine plane of order 9 less a point), every point replaced by four;
+    each block of nine carries the frame of type 4^9 on Z_9 : Z_4."""
+    rest = {}
+    for blk in blocks_8_10():
+        def name(u, blk=blk):   # the coset {0,1,2,3} u, which is (x, even), (-x, odd), sits on one point
+            return blk[(-(u // 4) if u % 2 else u // 4) % 9] * 4 + u % 4
+        for g in range(36):
+            rest.setdefault(name(g), []).extend(
+                [[name(z9z4(u, g)) for u in team] for team in game] for game in S36)
+    return fill(321, rest, [list(range(32 * i, 32 * i + 32)) for i in range(10)], lambda size: design_33())
+
+
+def group_384():
+    """The elements (x, y, c, d), x in GF(16) = F_2[t]/(t^4 + t + 1), y in GF(4) = {0, 1, t^5, t^10},
+    c modulo 2, d modulo 3, coded ((4x + i) 2 + c) 3 + d with y the i-th element of GF(4).
+    Product: (x1 + x2, y1 + y2 + pi(x1 x2^4), c1 + c2, d1 + d2), where pi(a + b t) = a for a, b in GF(4).
+    alpha: (t x, t^5 y, c, d).  Returns the product and alpha."""
+    exp = [1]
+    for _ in range(14):
+        exp.append(exp[-1] * 2 ^ (0b10011 if exp[-1] & 8 else 0))
+    log = {e: i for i, e in enumerate(exp)}
+
+    def mul(a, b):
+        return exp[(log[a] + log[b]) % 15] if a and b else 0
+    F4 = [0, 1, exp[5], exp[10]]
+    pi = {a ^ mul(b, 2): a for a in F4 for b in F4}
+
+    def dec(u):
+        return u // 24, F4[u // 6 % 4], u // 3 % 2, u % 3
+
+    def enc(x, y, c, d):
+        return ((4 * x + F4.index(y)) * 2 + c) * 3 + d
+
+    def times(u, w):
+        (x1, y1, c1, d1), (x2, y2, c2, d2) = dec(u), dec(w)
+        x4 = mul(mul(x2, x2), mul(x2, x2))
+        return enc(x1 ^ x2, y1 ^ y2 ^ pi[mul(x1, x4)], (c1 + c2) % 2, (d1 + d2) % 3)
+
+    def alpha(u):
+        x, y, c, d = dec(u)
+        return enc(mul(2, x), mul(exp[5], y), c, d)
+    return times, alpha
+
+
+def design_385():
+    """Frame of type 24^16 on the group of order 384, holes filled with the schedule on 25 players."""
+    times, alpha = group_384()
+    starter = []
+    for game in S384:
+        for _ in range(15):
+            starter.append(game)
+            game = [[alpha(u) for u in team] for team in game]
+    rest = {g: [[[times(u, g) for u in team] for team in game] for game in starter] for g in range(384)}
+    return fill(385, rest, [list(range(24 * x, 24 * x + 24)) for x in range(16)], field_design)
+
+
+def design_545():
+    """Seventeen groups of 32 with blocks {(i, a i + b)} over GF(32) = F_2[x]/(x^5 + x^2 + 1); each
+    block plays the schedule on 17 players, each group with one more player the schedule on 33."""
+    def mul32(a, b):
+        r = 0
+        for i in range(5):
+            if (b >> i) & 1:
+                r ^= a << i
+        for i in (8, 7, 6, 5):
+            if (r >> i) & 1:
+                r ^= 0b100101 << (i - 5)
+        return r
+    s17 = field_design(17)
+    rest = {}
+    for a in range(32):
+        for b in range(32):
+            blk = [32 * i + (mul32(a, i) ^ b) for i in range(17)]
+            for i, p in enumerate(blk):
+                rest.setdefault(p, []).extend([[blk[x] for x in team] for team in game] for game in s17[i])
+    return fill(545, rest, [list(range(32 * i, 32 * i + 32)) for i in range(17)], lambda size: design_33())
+
+
+FOURS_ONLY = (33, 321, 545)   # schedules for teams of four only; all others are also schedules for pairs
+
 CASES = [
+    (33, "Q_32 + 1", design_33),
     (177, "16^11", lambda: design_16q(11)), (185, "8^23", lambda: design_8q(23)),
     (249, "8^31", lambda: design_8q(31)), (265, "24^11", lambda: design_24q(11)),
     (297, "8^37", lambda: design_8q(37)), (305, "16^19", lambda: design_16q(19)),
-    (377, "8^47", lambda: design_8q(47)), (465, "16^29", lambda: design_16q(29)),
+    (321, "32^10", design_321),
+    (377, "8^47", lambda: design_8q(47)), (385, "24^16", design_385),
+    (465, "16^29", lambda: design_16q(29)),
     (473, "8^59", lambda: design_8q(59)), (489, "8^61", lambda: design_8q(61)),
     (497, "16^31", lambda: design_16q(31)), (537, "8^67", lambda: design_8q(67)),
+    (545, "32^17", design_545),
     (553, "24^23", lambda: design_24q(23)), (745, "24^31", lambda: design_24q(31)),
     (897, "88^10 16^1", design_897),
     (1705, "184^9 48^1", lambda: design_lemma67(6)), (1745, "184^9 88^1", lambda: design_lemma67(11)),
@@ -492,10 +617,14 @@ def main(argv):
             continue
         rounds = build()
         ok4, msg4, distinct = check_gwhd(rounds, v, 4)
-        ok2, msg2, _ = check_gwhd(as_pairs(rounds), v, 2)
-        good = good and ok4 and ok2
+        if v in FOURS_ONLY:
+            ok2, msg2 = True, "not a schedule for pairs, and not claimed as one"
+        else:
+            ok2, msg2, _ = check_gwhd(as_pairs(rounds), v, 2)
+        good = good and ok4 and ok2 and distinct == v * (v - 1) // 8
         print("%4d  %4d  %-12s %7d  %8d  %-5s  %-5s" % (
-            (v - 1) // 8, v, kind, v * (v - 1) // 8, distinct, "ok" if ok4 else "FAIL", "ok" if ok2 else "FAIL"))
+            (v - 1) // 8, v, kind, v * (v - 1) // 8, distinct, "ok" if ok4 else "FAIL",
+            "-" if v in FOURS_ONLY else "ok" if ok2 else "FAIL"))
         if not (ok4 and ok2):
             print("      ", msg4, "|", msg2)
         if export:
